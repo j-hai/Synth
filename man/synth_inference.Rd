@@ -3,7 +3,7 @@
 \alias{print.synth_inference}
 \title{Prediction intervals for synthetic control counterfactuals}
 \description{
-Computes a prediction band around the synthetic counterfactual produced by \code{\link{synth}} and \code{\link{dataprep}}. Two methods are supported: split-conformal intervals (the default) and parametric Gaussian intervals.
+Computes a prediction band around the synthetic counterfactual produced by \code{\link{synth}} and \code{\link{dataprep}}. Two methods are supported: a conformal-style band based on the ranks of the pre-treatment residuals (the default) and a parametric Gaussian band. Both are quick descriptive summaries of pre-treatment fit and tend to be too narrow; see Details.
 }
 \usage{
 synth_inference(synth.res = NULL,
@@ -16,17 +16,19 @@ synth_inference(synth.res = NULL,
   \item{synth.res}{Output list from \code{\link{synth}}.}
   \item{dataprep.res}{Output list from \code{\link{dataprep}}.}
   \item{method}{One of \code{"conformal"} (default) or \code{"parametric"}. See Details.}
-  \item{alpha}{Miscoverage level. The band targets nominal \eqn{(1-\alpha)} coverage. Default 0.05.}
+  \item{alpha}{Miscoverage level. The nominal coverage of the band is \eqn{1-\alpha}; actual coverage is typically lower (see Details). Default 0.05.}
   \item{treatment_time}{Optional first post-treatment period (a value of \code{dataprep.res$tag$time.plot}). If \code{NULL} (default), the first post-treatment period is the \code{treatment_time} stored by \code{\link{synth_data}} when \code{dataprep.res} was built with it, and \code{max(time.optimize.ssr) + 1} otherwise. The post window is \code{time.plot >= treatment_time}; pre-treatment plot years \emph{before} the SSR optimization window (e.g.\ 1955--1959 in a typical Basque setup with \code{time.optimize.ssr = 1960:1969}) are pre-treatment and are excluded from post-period MSPE summaries.}
 }
 \details{
-With \code{method = "conformal"}, the half-width of the band is the order statistic at rank \eqn{k = \lceil (n + 1)(1 - \alpha) \rceil} of the absolute pre-treatment residuals \eqn{|\hat{Y}_{1,t} - \hat{Y}_{0,t} \hat{w}|} (Chernozhukov, Wuthrich, and Zhu 2021). The \eqn{(n+1)} adjustment delivers exact \eqn{(1-\alpha)} finite-sample coverage under exchangeability. When \eqn{k > n} the requested level is infeasible at this calibration sample size, the function emits a warning, and \code{conformal_q} is \code{Inf}.
+With \code{method = "conformal"}, the half-width of the band is the order statistic at rank \eqn{k = \lceil (n + 1)(1 - \alpha) \rceil} of the absolute pre-treatment residuals \eqn{|\hat{Y}_{1,t} - \hat{Y}_{0,t} \hat{w}|}. When \eqn{k > n} the requested level is infeasible at this calibration sample size, the function emits a warning, and \code{conformal_q} is \code{Inf}.
 
 With \code{method = "parametric"}, the half-width is \code{qnorm(1 - alpha/2)} times the standard deviation of pre-period residuals. This assumes residuals are i.i.d. Gaussian.
 
+\strong{Coverage.} The residuals come from the same periods the synthetic control was fitted to. They are in-sample residuals and tend to be smaller than prediction errors after treatment, so both bands tend to be too narrow. In simulations with no treatment effect, bands with nominal 90\% coverage covered 71 to 84\% of post-treatment outcomes, and coverage was lowest with many donors and few pre-treatment periods (the script is \code{dev/04_band_coverage.R} in the source repository). The conformal method borrows the rank adjustment of split-conformal inference but does not hold out calibration periods, and it is not the test of Chernozhukov, Wuthrich, and Zhu (2021), which refits the weights under the null hypothesis. Use \code{\link{synth_placebos}} for placebo inference, or the \pkg{scpi} package for prediction intervals.
+
 Both methods produce constant-width bands. They do \emph{not} separately quantify uncertainty about the synthetic weights \eqn{\hat{w}} or decompose in-sample versus out-of-sample uncertainty. Users who need period-varying intervals or that decomposition should see the \pkg{scpi} package.
 
-Validity in both methods is approximate when outcomes are autocorrelated.
+Autocorrelated outcomes are a further reason for coverage to differ from the nominal level.
 }
 \value{
 An object of S3 class \code{c("synth_<method>", "synth_inference")}, a list with components:

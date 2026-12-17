@@ -8,7 +8,7 @@ For each donor in the original control pool, swap that donor into the treated sl
 \usage{
 synth_placebos(synth.res = NULL,
                dataprep.res = NULL,
-               Sigf.ipop = 5,
+               Sigf.ipop = NULL,
                Margin.ipop = 0.0005,
                Bound.ipop = 10,
                optimxmethod = c("Nelder-Mead", "BFGS"),

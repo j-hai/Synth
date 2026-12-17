@@ -16,14 +16,39 @@
 
 * `synth_inference(method = "conformal")` now uses the order statistic
   at rank `k = ceiling((n + 1) * (1 - alpha))` instead of
-  `quantile(.., 1 - alpha, type = 1)`. The former is the rank that
-  delivers exact finite-sample `(1 - alpha)` coverage under
-  exchangeability; the latter selects rank `ceiling(n * (1 - alpha))`
-  and slightly under-covers. When `n` is too small for the requested
+  `quantile(.., 1 - alpha, type = 1)`. The former includes the
+  finite-sample rank correction; the latter selects rank
+  `ceiling(n * (1 - alpha))` and gives a narrower band. When `n` is too small for the requested
   coverage, the function now warns and returns `Inf` for
   `conformal_q` instead of silently using the maximum residual.
 
+* The documentation of `synth_inference()` claimed exact coverage. It no
+  longer does: both bands are calibrated on the periods the weights were
+  fitted to and tend to be too narrow. In simulations with no effect,
+  nominal 90% bands covered 71 to 84% of post-treatment outcomes
+  (`dev/04_band_coverage.R`). The bands themselves have not changed, and
+  `print()` now states this.
+
 ## Bug fixes (also present in 1.1-10 and earlier)
+
+* `synth()` computes the W weights more precisely when the V weights are
+  given, that is with `custom.v` or a single predictor. `kernlab::ipop`
+  was stopped at 5 significant digits, which could leave W well short of
+  the optimum: in the `smoking` data with equal V weights, synthetic
+  outcomes in 2000 were off by up to 2.5 packs (median 0.24) across
+  states. It now uses 8 digits. **Results with `custom.v` can change.**
+  `Sigf.ipop` defaults to `NULL`, which means 8 digits when V is given
+  and 5 digits, as before, when `synth()` searches for V, so default
+  results are unchanged. Pass `Sigf.ipop = 5` to reproduce earlier
+  `custom.v` results.
+
+* Values of `Sigf.ipop` above 5 no longer stop with an error where
+  `ipop` cannot reach the requested precision; `synth()` then uses the
+  highest precision it can reach.
+
+* `path.plot(Z.plot = TRUE)` drew the treated unit as the dashed line and
+  the synthetic control as the solid line, the opposite of its legend and
+  of `Z.plot = FALSE`.
 
 * `dataprep()` applied `predictors.op` to the treated unit only; the
   control units' regular predictors were always averaged with the
@@ -93,9 +118,8 @@
 * `synth_inference()` returns a prediction band around the synthetic
   counterfactual. Two methods are available:
 
-    * `method = "conformal"` (default) — split-conformal intervals
-      (Chernozhukov, Wuthrich, Zhu 2021), finite-sample valid under
-      exchangeability of pre-period residuals. Half-width is the
+    * `method = "conformal"` (default) — conformal-style band from the
+      ranks of the pre-period residuals. Half-width is the
       order statistic of `|gap_pre|` at rank
       `ceiling((n + 1) * (1 - alpha))`.
     * `method = "parametric"` — Gaussian-residual intervals.
@@ -134,9 +158,8 @@
   weights. Users who need period-varying intervals or in-sample/
   out-of-sample uncertainty decomposition should see the `scpi`
   package (Cattaneo, Feng, Palomba, Titiunik).
-* Conformal validity is exact under exchangeability of pre-period
-  residuals; parametric validity assumes i.i.d. Gaussian residuals.
-  Both are approximate when outcomes are autocorrelated.
+* Both bands use in-sample residuals and tend to be too narrow, more so
+  with many donors and few pre-treatment periods.
 
 ## New: `synth_data()`, the `smoking` data, and helper methods
 

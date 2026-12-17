@@ -69,7 +69,8 @@ test_that("synth() still accepts calls written for 1.1-10", {
   by_position <- synth(d, NULL, NULL, NULL, NULL, v,
                        c("Nelder-Mead", "BFGS"), FALSE, "ipop",
                        0.0005, 5, 10, FALSE)
-  expect_equal(by_position$solution.w, ref$solution.w)
+  expect_equal(by_position$solution.w,
+               synth(d, custom.v = v, Sigf.ipop = 5)$solution.w)
 
   # abbreviated argument names
   abbreviated <- synth(d, c = v, quad = "ipop", verb = FALSE)

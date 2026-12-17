@@ -83,7 +83,7 @@ function(
                       
                      plot(
                      dataprep.res$tag$time.optimize.ssr
-                     ,z0plot,
+                     ,dataprep.res$Z1,
                      t="l",
                      col="black",
                      lwd=2,
@@ -93,7 +93,7 @@ function(
                      
                      lines(
                            dataprep.res$tag$time.optimize.ssr,
-                           dataprep.res$Z1,
+                           z0plot,
                            col="black",
                            lty="dashed",
                            lwd=2,

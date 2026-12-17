@@ -58,11 +58,12 @@ function(synth.res, dataprep.res, treatment_time = NULL)
     )
   }
 
-# Split-conformal (Chernozhukov, Wuthrich, Zhu 2021) with the
-# finite-sample (n+1) rank correction. The half-width is the order
+# Conformal-style band with the (n+1) rank correction. The half-width is the order
 # statistic at rank k = ceiling((n + 1) * (1 - alpha)) of the absolute
-# pre-period residuals; this is the rank that delivers exact (1-alpha)
-# coverage under exchangeability. When k > n the requested level is
+# pre-period residuals. That rank would give exact (1-alpha) coverage if pre-
+# and post-period residuals were exchangeable. They are not: w was fitted to
+# the pre-period, so these are in-sample residuals and tend to be too small.
+# The actual coverage is below nominal (see dev/04_band_coverage.R). When k > n the requested level is
 # infeasible at this sample size and the function returns Inf.
 .synth_inference_conformal <-
 function(base, alpha)
@@ -107,7 +108,7 @@ print.synth_inference <-
 function(x, ...)
   {
     label <- switch(x$method,
-                    conformal  = "split-conformal",
+                    conformal  = "conformal, in-sample residuals",
                     parametric = "parametric (Gaussian residuals)",
                     x$method)
     cat("Synthetic control inference (", label, ")\n", sep = "")
@@ -140,12 +141,8 @@ function(x, ...)
                   n.outside, length(x$post_idx)))
     }
 
-    cat("\nNote: validity assumes pre-period residuals are ")
-    if (x$method == "conformal")
-      cat("exchangeable.\n")
-    else
-      cat("i.i.d. Gaussian.\n")
-    cat("With autocorrelated outcomes the nominal coverage is approximate.\n")
+    cat("\nNote: the band is calibrated on the periods used to fit the weights,\n")
+    cat("so it tends to be too narrow: expect coverage below the nominal level.\n")
     cat("See ?synth_inference, ?synth_placebos for placebo-based\n")
     cat("inference, and the scpi package for methods that decompose\n")
     cat("in-sample and out-of-sample uncertainty.\n")

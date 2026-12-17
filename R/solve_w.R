@@ -38,12 +38,25 @@ function(H, c_vec, pars)
   {
     n <- length(c_vec)
     A <- t(rep(1, n))
-    res <- kernlab::ipop(c = c_vec, H = H, A = A, b = 1,
-                        l = rep(0, n), u = rep(1, n), r = 0,
-                        margin = pars$margin %||% 0.0005,
-                        sigf   = pars$sigf   %||% 5,
-                        bound  = pars$bound  %||% 10,
-                        maxiter = pars$maxiter %||% 1000)
+    sigf <- pars$sigf %||% 5
+    run <- function(s, maxiter) {
+      kernlab::ipop(c = c_vec, H = H, A = A, b = 1,
+                    l = rep(0, n), u = rep(1, n), r = 0,
+                    margin = pars$margin %||% 0.0005,
+                    sigf   = s,
+                    bound  = pars$bound  %||% 10,
+                    maxiter = maxiter)
+    }
+    # More than 5 significant digits are not always attainable: close to the
+    # solution ipop() can hit a singular system (an error) or stall. Step
+    # down one digit at a time in that case, to no less than 5.
+    while (sigf > 5) {
+      res <- tryCatch(run(sigf, 100), error = function(e) NULL)
+      if (!is.null(res) && kernlab::how(res) == "converged")
+        return(as.matrix(kernlab::primal(res)))
+      sigf <- max(5, sigf - 1)
+    }
+    res <- run(sigf, pars$maxiter %||% 1000)
     as.matrix(kernlab::primal(res))
   }
 

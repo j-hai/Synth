@@ -37,7 +37,7 @@ package = "Synth")`.
 | Question | Method | Function |
 |---|---|---|
 | How surprising is the effect vs. other units? | placebo MSPE-ratio rank | `synth_mspe_test()` |
-| Lightweight prediction band around the counterfactual | split-conformal | `synth_inference(method = "conformal")` |
+| Quick descriptive band around the counterfactual | conformal-style | `synth_inference(method = "conformal")` |
 | Same, with i.i.d. Gaussian residuals | parametric | `synth_inference(method = "parametric")` |
 | Period-varying intervals decomposing in/out-of-sample uncertainty | CFPT | `scpi::scpi()` (separate package) |
 
@@ -45,7 +45,7 @@ It covers:
 
 1. Building the synthetic control with the new `synth_data()` wrapper.
 2. Computing prediction intervals with `synth_inference()`
-   (split-conformal and Gaussian-residual methods).
+   (conformal-style and Gaussian-residual methods).
 3. Running an in-space placebo test with `synth_placebos()`,
    `synth_mspe_test()`, `synth_mspe_plot()`, and the `plot()` method.
 
@@ -120,7 +120,7 @@ counterfactual. Two methods are available.
 
 The half-width is the order statistic at rank
 $k = \lceil (n+1)(1-\alpha) \rceil$ of the absolute pre-treatment
-residuals (Chernozhukov, Wuthrich, and Zhu 2021):
+residuals:
 
 ```{r conformal}
 inf_conf <- synth_inference(fit, dp,
@@ -128,16 +128,19 @@ inf_conf <- synth_inference(fit, dp,
 inf_conf
 ```
 
-```{r conformal-plot, fig.cap = "Split-conformal 90% band around the synthetic counterfactual."}
+```{r conformal-plot, fig.cap = "Conformal-style band, nominal 90%, around the synthetic counterfactual."}
 plot(inf_conf,
      Ylab = "Cigarette sales per capita (packs)",
      Xlab = "Year",
      Main = "California: 90% conformal band")
 ```
 
-The band is constant in width by construction. It is finite-sample
-valid when pre-treatment residuals are exchangeable; with
-autocorrelated outcomes the nominal coverage is approximate.
+The band is constant in width by construction. Treat it as a summary of
+pre-treatment fit, not as an interval with guaranteed coverage: the
+residuals come from the periods the weights were fitted to, so they tend
+to be smaller than prediction errors after treatment. In simulations with
+no effect, nominal 90% bands covered 71 to 84% of post-treatment outcomes
+(see `?synth_inference`).
 
 ### Parametric (Gaussian residuals)
 
@@ -158,13 +161,13 @@ plot(inf_par,
 
 ### When to use which
 
-| Method | Validity | Width |
+| Method | Motivation | Width |
 |---|---|---|
-| `conformal` | Exact under exchangeability of pre-period residuals | order statistic of $|gap_{pre}|$ |
-| `parametric` | Exact under i.i.d. Gaussian residuals | `qnorm(1 - α/2) * sd(gap_pre)` |
+| `conformal` | Rank-based; no distributional assumption | order statistic of $|gap_{pre}|$ |
+| `parametric` | i.i.d. Gaussian residuals | `qnorm(1 - α/2) * sd(gap_pre)` |
 
-Both produce constant-width bands. They do *not* separately quantify
-uncertainty about the synthetic weights. For period-varying intervals
+Both produce constant-width bands that tend to be too narrow, because
+they ignore uncertainty about the synthetic weights. For period-varying intervals
 that decompose in-sample and out-of-sample uncertainty, see the
 **scpi** package.
 

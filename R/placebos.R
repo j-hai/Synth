@@ -1,7 +1,7 @@
 synth_placebos <-
 function(synth.res = NULL,
          dataprep.res = NULL,
-         Sigf.ipop = 5,
+         Sigf.ipop = NULL,
          Margin.ipop = 0.0005,
          Bound.ipop = 10,
          optimxmethod = c("Nelder-Mead", "BFGS"),

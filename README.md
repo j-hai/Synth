@@ -103,9 +103,10 @@ available via `data(basque)`.
 * **`synth_data()`** — one-line ergonomic wrapper around `dataprep()`
   for the common case (panel data frame + treated unit name + treatment
   date). The 13-arg `dataprep()` is still there for advanced cases.
-* **`synth_inference()`** — split-conformal (Chernozhukov–Wuthrich–Zhu)
-  and parametric Gaussian prediction intervals around the synthetic
-  counterfactual. Returns an S3 object with `print()`, `plot()`, and
+* **`synth_inference()`** — conformal-style and parametric Gaussian
+  bands around the synthetic counterfactual, as a quick summary of
+  pre-treatment fit. Both tend to be too narrow (see
+  `?synth_inference`). Returns an S3 object with `print()`, `plot()`, and
   `as.data.frame()` methods.
 * **`synth_placebos()`, `synth_mspe_test()`, `synth_mspe_plot()`**,
   with a `plot()` method — full in-space placebo workflow following
@@ -145,7 +146,7 @@ available via `data(basque)`.
 | Question                                                              | Method                              | Function                                     | Package |
 |---                                                                    |---                                  |---                                           |---      |
 | How surprising is the effect vs. other units?                          | placebo MSPE-ratio rank             | `synth_mspe_test()`                          | Synth   |
-| Prediction band around the counterfactual (lightweight)                | split-conformal                     | `synth_inference(method = "conformal")`      | Synth   |
+| Descriptive band around the counterfactual (lightweight)               | conformal-style                     | `synth_inference(method = "conformal")`      | Synth   |
 | Prediction band assuming i.i.d. Gaussian residuals                     | parametric                          | `synth_inference(method = "parametric")`     | Synth   |
 | Period-varying intervals decomposing in/out-of-sample uncertainty      | CFPT prediction intervals           | `scpi::scpi()`                               | scpi    |
 | Multiple / staggered treated units                                     | augmented or generalized SC         | `augsynth`, `gsynth`                         | augsynth, gsynth |

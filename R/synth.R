@@ -9,7 +9,7 @@ function(           data.prep.obj = NULL,
                       genoud = FALSE,
                       quadopt = "ipop",
                       Margin.ipop = 0.0005,
-                      Sigf.ipop = 5,
+                      Sigf.ipop = NULL,
                       Bound.ipop = 10,
                       verbose = FALSE,
                        ...,
@@ -32,6 +32,13 @@ function(           data.prep.obj = NULL,
     # for the final W solve while keeping ipop's speed for the V-search.
     if (is.null(quadopt_inner)) quadopt_inner <- quadopt
     if (is.null(quadopt_outer)) quadopt_outer <- quadopt
+    # Precision of ipop. When V is given, W is the solution of a single
+    # quadratic program and is computed to 8 digits. The search over V keeps
+    # the historical 5 digits, for the search and for the final W.
+    v.given <- !is.null(custom.v) ||
+      NROW(if (is.null(data.prep.obj)) X0 else data.prep.obj$X0) == 1
+    if (is.null(Sigf.ipop)) Sigf.ipop <- if (v.given) 8 else 5
+
     # Same NULL-fallback for backend tuning lists.
     if (is.null(cvxr_pars_inner))  cvxr_pars_inner  <- cvxr_pars
     if (is.null(cvxr_pars_outer))  cvxr_pars_outer  <- cvxr_pars

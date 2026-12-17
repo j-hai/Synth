@@ -28,7 +28,7 @@ synth(data.prep.obj = NULL,
       optimxmethod = c("Nelder-Mead", "BFGS"),
       genoud = FALSE, quadopt = "ipop",
       Margin.ipop = 5e-04,
-      Sigf.ipop = 5,
+      Sigf.ipop = NULL,
       Bound.ipop = 10,
       verbose = FALSE, ...,
       quadopt_inner = NULL,
@@ -81,7 +81,7 @@ Optional per-stage overrides for backend tuning. Each defaults to \code{NULL}, i
 Setting for the \code{ipop} optimization routine: how close we get to the constraints (see \code{\link[kernlab:ipop]{ipop}} for details).
 }
   \item{Sigf.ipop}{
-Setting for the \code{ipop} optimization routine: precision in significant figures (default: 5; see \code{\link[kernlab:ipop]{ipop}} for details).
+Setting for the \code{ipop} optimization routine: precision in significant figures (see \code{\link[kernlab:ipop]{ipop}} for details). The default, \code{NULL}, uses 8 when the V weights are given (\code{custom.v}, or a single predictor), and 5 when \code{synth} searches for them. Values above 5 are lowered one digit at a time where \code{ipop} cannot attain them. With 5 digits, the W weights can differ noticeably from the exact solution for the given V; because the search over V is sensitive to this, results of a full search can change with \code{Sigf.ipop}, and comparing 5 and 8 is a useful robustness check.
 }
   \item{Bound.ipop}{
 Setting for the \code{ipop} optimization routine: clipping bound for variables (see \code{\link[kernlab:ipop]{ipop}} for details).
