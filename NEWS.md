@@ -22,11 +22,14 @@
   coverage, the function now warns and returns `Inf` for
   `conformal_q` instead of silently using the maximum residual.
 
-* The documentation of `synth_inference()` claimed exact coverage. It no
-  longer does: both bands are calibrated on the periods the weights were
-  fitted to and tend to be too narrow. In simulations with no effect,
-  nominal 90% bands covered 71 to 84% of post-treatment outcomes
-  (`dev/04_band_coverage.R`). The bands themselves have not changed, and
+* The documentation of `synth_inference()` described coverage as exact
+  under exchangeability of the pre-period residuals. It left out that the
+  gaps must be exchangeable across pre- and post-treatment periods, which
+  holds only approximately when the weights are fitted to the
+  pre-treatment outcomes. With few pre-treatment periods relative to
+  donors both bands are too narrow: in simulations with no effect,
+  nominal 90% bands covered 71 to 84% of post-treatment outcomes, and
+  about 90% with weights fixed in advance (`dev/04_band_coverage.R`). The bands themselves have not changed, and
   `print()` now states this.
 
 ## Bug fixes (also present in 1.1-10 and earlier)
@@ -158,8 +161,10 @@
   weights. Users who need period-varying intervals or in-sample/
   out-of-sample uncertainty decomposition should see the `scpi`
   package (Cattaneo, Feng, Palomba, Titiunik).
-* Both bands use in-sample residuals and tend to be too narrow, more so
-  with many donors and few pre-treatment periods.
+* The conformal band is exact if the gaps are exchangeable across pre-
+  and post-treatment periods. With fitted weights this is approximate,
+  and both bands tend to be too narrow with many donors and few
+  pre-treatment periods.
 
 ## New: `synth_data()`, the `smoking` data, and helper methods
 

@@ -135,12 +135,14 @@ plot(inf_conf,
      Main = "California: 90% conformal band")
 ```
 
-The band is constant in width by construction. Treat it as a summary of
-pre-treatment fit, not as an interval with guaranteed coverage: the
-residuals come from the periods the weights were fitted to, so they tend
-to be smaller than prediction errors after treatment. In simulations with
-no effect, nominal 90% bands covered 71 to 84% of post-treatment outcomes
-(see `?synth_inference`).
+The band is constant in width by construction. It has exact coverage if
+the gaps are exchangeable across pre- and post-treatment periods, for
+example when the weights do not depend on the pre-treatment outcomes and
+the gaps are i.i.d. over time. Because `synth()` fits the weights to the
+pre-treatment period, this holds only approximately, and better with many
+pre-treatment periods relative to donors. With few periods the band is
+too narrow: in simulations with no effect, nominal 90% bands covered 71
+to 84% of post-treatment outcomes (see `?synth_inference`).
 
 ### Parametric (Gaussian residuals)
 
@@ -161,13 +163,14 @@ plot(inf_par,
 
 ### When to use which
 
-| Method | Motivation | Width |
+| Method | Valid if | Width |
 |---|---|---|
-| `conformal` | Rank-based; no distributional assumption | order statistic of $|gap_{pre}|$ |
-| `parametric` | i.i.d. Gaussian residuals | `qnorm(1 - α/2) * sd(gap_pre)` |
+| `conformal` | Gaps exchangeable across pre- and post-treatment periods | order statistic of $|gap_{pre}|$ |
+| `parametric` | As above, with i.i.d. Gaussian gaps (approximately) | `qnorm(1 - α/2) * sd(gap_pre)` |
 
-Both produce constant-width bands that tend to be too narrow, because
-they ignore uncertainty about the synthetic weights. For period-varying intervals
+Both produce constant-width bands that are too narrow when the weights
+are fitted to few pre-treatment periods, because they ignore uncertainty
+about the weights. For period-varying intervals
 that decompose in-sample and out-of-sample uncertainty, see the
 **scpi** package.
 
